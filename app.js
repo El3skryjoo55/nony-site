@@ -5,7 +5,9 @@ const CFG = {
   tag: "for nony",
   caption: "Yours, forever.",
   headline: "Real flowers die. These don't.",
-  handle: "@nony",
+  open: "open",
+  close: "close",
+  message: "Stay with me this year. And I'll stay forever.",
   theme: "pink",
 };
 
@@ -228,13 +230,14 @@ const bokeh = Array.from({ length: 18 }, () => ({
 const canvas = document.getElementById("scene"), ctx = canvas.getContext("2d");
 const stage = document.getElementById("stage"), tagEl = document.getElementById("tag");
 const headEl = document.querySelector(".headline"), capEl = document.querySelector(".caption");
-let W = 0, H = 0, capTop = 0;
+let W = 0, H = 0, botLimit = 0;
 const dpr = Math.min(window.devicePixelRatio || 1, 2);
 function resize() {
   const r = stage.getBoundingClientRect();
   W = r.width; H = r.height;
   canvas.width = Math.round(W * dpr); canvas.height = Math.round(H * dpr);
-  capTop = capEl.getBoundingClientRect().top - r.top - 8;
+  const ft = document.querySelector(".footer").getBoundingClientRect();
+  botLimit = ft.top - r.top - Math.max(14, H * 0.025);
   if (FREEZE != null) requestAnimationFrame(frame);
 }
 const easeOut = (t) => 1 - Math.pow(1 - t, 3);
@@ -253,13 +256,15 @@ function frame(now) {
   /* framing: portrait keeps the close crop; landscape fits the whole bouquet into the
      band between the headline and the caption so the two never meet the flowers */
   let s, fy;
+  const floorY = botLimit > 0 ? botLimit : H * 0.86;
   if (H / W >= 1) {
     fy = reduce ? FOCUS.y : 440 + (FOCUS.y - 440) * ease;
     s = Math.max(W / VW, H / VH) * cam;
+    fy = Math.max(fy, BOX_BOT - (floorY - H / 2) / s);
   } else {
-    const padTop = H * 0.06, padBot = H * 0.125;
-    s = ((H - padTop - padBot) / (BOX_BOT - BOX_TOP)) * cam;
-    fy = BOX_MID + (H / 2 - (padTop + H - padBot) / 2) / s;
+    const padTop = H * 0.055;
+    s = ((floorY - padTop) / (BOX_BOT - BOX_TOP)) * cam;
+    fy = BOX_MID + (H / 2 - (padTop + floorY) / 2) / s;
   }
 
   ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
@@ -300,7 +305,7 @@ function frame(now) {
   let tX = tx, tY = ty;
   if (tX - bw * 0.08 + bw > W - 12) tX -= tX - bw * 0.08 + bw - (W - 12);
   if (tY - bh * 0.12 < 10) tY = 10 + bh * 0.12;
-  if (capTop > 0 && tY - bh * 0.12 + bh > capTop) tY -= tY - bh * 0.12 + bh - capTop;
+  if (botLimit > 0 && tY - bh * 0.12 + bh > botLimit) tY -= tY - bh * 0.12 + bh - botLimit;
   ctx.strokeStyle = rgba(hex(PAL.ribbon), 0.55); ctx.lineWidth = Math.max(1, s * 0.9);
   ctx.beginPath(); ctx.moveTo(kx, ky);
   ctx.quadraticCurveTo((kx + tX) / 2, ky - 14 * s, tX - 6 * s, tY + 4 * s);
@@ -309,6 +314,8 @@ function frame(now) {
   tagEl.style.transform = `translate(${tX.toFixed(1)}px, ${tY.toFixed(1)}px) scale(${tScale.toFixed(3)}) rotate(${(-13 + Math.sin(t * 0.9) * 1.5).toFixed(2)}deg)`;
   headEl.style.opacity = (fade(t, 1.3, 2.6, 5.2, 6.6) * 0.9).toFixed(3);
   capEl.style.opacity = fade(t, 8.4, 10.6, 1e9, 1e9).toFixed(3);
+  openBtn.style.opacity = fade(t, 10.0, 11.6, 1e9, 1e9).toFixed(3);
+  openBtn.style.transform = `translateY(${((1 - fade(t, 10.0, 11.6, 1e9, 1e9)) * 6).toFixed(1)}px)`;
   if (FREEZE == null) requestAnimationFrame(frame);
 }
 
@@ -331,41 +338,25 @@ document.querySelectorAll(".swatches button").forEach((b) =>
 document.querySelector(".tag span").textContent = CFG.tag;
 capEl.firstChild.textContent = CFG.caption;
 headEl.textContent = CFG.headline;
-document.querySelector(".handle").textContent = CFG.handle;
 document.title = "for " + CFG.name;
 
-const codeEl = document.getElementById("code");
-const FALLBACK = [
-  "/* this panel shows the page's own source. */",
-  "/* open it over http and the renderer appears here. */",
-  "const CFG = { name: 'nony', tag: 'for nony', theme: 'pink' };",
-  "// a bouquet of letters, a camera and a gift tag.",
-];
+const openBtn = document.getElementById("open"), closeBtn = document.getElementById("close");
+const letterEl = document.getElementById("letter"), letterMsg = document.getElementById("letterMsg");
+openBtn.firstChild.textContent = CFG.open;
+closeBtn.textContent = CFG.close;
+letterMsg.textContent = CFG.message;
+
 let started = false;
 function startClock() { if (started) return; started = true; t0 = performance.now(); requestAnimationFrame(frame); }
-function showCode(src) {
-  const lines = src.split("\n").slice(0, 1200);
-  codeEl.innerHTML = lines.map((l, i) =>
-    `<b>${String(i + 1).padStart(3, " ")}</b>${l.replace(/&/g, "&amp;").replace(/</g, "&lt;") || " "}`
-  ).join("\n");
-  let y = FREEZE != null ? FREEZE * 12 : 0, last = performance.now();
-  const step = (now) => {
-    const dt = Math.min(now - last, 60); last = now;
-    y += dt * 0.020;
-    const max = Math.max(0, codeEl.scrollHeight - codeEl.parentElement.clientHeight);
-    if (y > max + 30) y = 0;
-    codeEl.style.transform = `translateY(${-y.toFixed(1)}px)`;
-    requestAnimationFrame(step);
-  };
-  if (FREEZE == null) requestAnimationFrame(step);
-}
-fetch("app.js").then((r) => (r.ok ? r.text() : Promise.reject()))
-  .then(showCode).catch(() => showCode(FALLBACK.join("\n")))
-  .finally(() => startClock());
-setTimeout(startClock, 900);
+function openLetter() { letterEl.classList.add("show"); letterEl.setAttribute("aria-hidden", "false"); }
+function closeLetter() { letterEl.classList.remove("show"); letterEl.setAttribute("aria-hidden", "true"); }
+openBtn.addEventListener("click", openLetter);
+closeBtn.addEventListener("click", closeLetter);
+addEventListener("keydown", (e) => { if (e.key === "Escape") closeLetter(); });
+letterEl.setAttribute("aria-hidden", "true");
 
 /* ---------- go ---------- */
 addEventListener("resize", resize);
 resize(); build(PAL); render();
-if (new URLSearchParams(location.search).has("dump")) { const im=new Image(); im.src=off.toDataURL(); im.style.cssText="position:absolute;inset:0;width:100%;height:100%;object-fit:cover;z-index:99"; document.querySelector(".stage").appendChild(im); document.querySelector(".handle").textContent="P="+P.length+" off="+off.width+"x"+off.height; }
-if (FREEZE != null) startClock();
+if (new URLSearchParams(location.search).has("dump")) { const im=new Image(); im.src=off.toDataURL(); im.style.cssText="position:absolute;inset:0;width:100%;height:100%;object-fit:cover;z-index:99"; document.querySelector(".stage").appendChild(im); document.title="P="+P.length+" off="+off.width+"x"+off.height; }
+startClock();

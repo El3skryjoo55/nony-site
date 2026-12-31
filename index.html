@@ -17,20 +17,17 @@
     <canvas id="scene"></canvas>
     <p class="headline">Real flowers die. These don't.</p>
     <div class="tag" id="tag"><span>for nony</span></div>
-    <p class="caption">Yours, forever.<span class="hrt">&#9829;</span></p>
-  </section>
-  <section class="panel">
-    <div class="rule"></div>
-    <div class="handle">@nony</div>
-    <div class="code"><pre id="code"></pre></div>
-    <div class="swatches" id="swatches">
-      <button data-theme="pink" style="--c:#FF1E70" aria-label="pink" aria-pressed="true"></button>
-      <button data-theme="red" style="--c:#D80E2E" aria-label="red" aria-pressed="false"></button>
-      <button data-theme="white" style="--c:#E0D2DA" aria-label="white" aria-pressed="false"></button>
+    <div class="footer">
+      <p class="caption">Yours, forever.<span class="hrt">&#9829;</span></p>
+      <button class="open" id="open" type="button">open<span class="oh">&#9825;</span></button>
     </div>
   </section>
+  <div class="letter" id="letter">
+    <p class="letter-msg" id="letterMsg">Stay with me this year. And I'll stay forever.</p>
+    <button class="close" id="close" type="button">close</button>
+  </div>
 </div>
-<script>window.addEventListener("error",function(e){var t="ERR: "+e.message+" @"+e.lineno;document.title=t;var h=document.querySelector(".handle");if(h)h.textContent=t;});</script>
+<script>window.addEventListener("error",function(e){document.title="ERR: "+e.message+" @"+e.lineno;});</script>
 <script src="app.js"></script>
 </body>
 </html>
