@@ -7,7 +7,7 @@ const CFG = {
   headline: "Real flowers die. These don't.",
   open: "open",
   close: "close",
-  message: "This year made sense because you were in it. The good days were better because I got to tell you about them, and the hard ones were lighter because you were there.\n\nI don't want to find out what the next one looks like without you.\n\nStay. Stay for the next year, and the one after that, and I'll spend all of them making sure you never regret it.",
+  message: "This year was good because you were in it.\n\nI don't want to do the next one without you.\n\nStay with me.",
   theme: "pink",
 };
 

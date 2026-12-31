@@ -69,14 +69,14 @@ body{
 .letter.show{opacity:1;visibility:visible;transition:opacity .9s ease}
 .letter-msg{
   font-family:"Cormorant Garamond",Georgia,"Times New Roman",serif;
-  font-size:clamp(16px,1.85vw,26px);line-height:1.62;letter-spacing:.07em;
+  font-size:clamp(19px,2.15vw,31px);line-height:1.72;letter-spacing:.06em;
   text-align:center;max-width:min(720px,88vw);color:#F0E6EA;white-space:pre-line;
   opacity:0;transform:translateY(10px);transition:opacity 1.2s ease .25s,transform 1.2s ease .25s;
 }
 .letter.show .letter-msg{opacity:1;transform:none}
 .letter .close{opacity:0;transition:opacity 1s ease .9s}
 .letter.show .close{opacity:1}
-@media (max-aspect-ratio:1/1){.letter-msg{font-size:clamp(15px,4.4vw,19px);line-height:1.66;letter-spacing:.04em;max-width:88vw}}
+@media (max-aspect-ratio:1/1){.letter-msg{font-size:clamp(19px,5.6vw,26px);line-height:1.78;letter-spacing:.03em;max-width:90vw}}
 
 .swatches{position:absolute;right:18px;bottom:16px;display:flex;gap:8px;z-index:6}
 .swatches button{
