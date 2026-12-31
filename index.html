@@ -1,0 +1,36 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>for nony</title>
+<meta name="description" content="A bouquet that never dies.">
+<meta name="theme-color" content="#000000">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,300;0,400;1,300;1,400&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<div id="app">
+  <section class="stage" id="stage">
+    <canvas id="scene"></canvas>
+    <p class="headline">Real flowers die. These don't.</p>
+    <div class="tag" id="tag"><span>for nony</span></div>
+    <p class="caption">Yours, forever.<span class="hrt">&#9829;</span></p>
+  </section>
+  <section class="panel">
+    <div class="rule"></div>
+    <div class="handle">@nony</div>
+    <div class="code"><pre id="code"></pre></div>
+    <div class="swatches" id="swatches">
+      <button data-theme="pink" style="--c:#FF1E70" aria-label="pink" aria-pressed="true"></button>
+      <button data-theme="red" style="--c:#D80E2E" aria-label="red" aria-pressed="false"></button>
+      <button data-theme="white" style="--c:#E0D2DA" aria-label="white" aria-pressed="false"></button>
+    </div>
+  </section>
+</div>
+<script>window.addEventListener("error",function(e){var t="ERR: "+e.message+" @"+e.lineno;document.title=t;var h=document.querySelector(".handle");if(h)h.textContent=t;});</script>
+<script src="app.js"></script>
+</body>
+</html>
