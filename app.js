@@ -7,7 +7,7 @@ const CFG = {
   headline: "Real flowers die. These don't.",
   open: "open",
   close: "close",
-  message: "Stay with me this year. And I'll stay forever.",
+  message: "Stay with me for the year ahead.\nAnd let's stay together forever.",
   theme: "pink",
 };
 
