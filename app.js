@@ -23,6 +23,7 @@ const THEMES = {
 
 const VW = 1000, VH = 1200;
 const FOCUS = { x: 500, y: 480 };
+const BOX_TOP = 158, BOX_BOT = 985, BOX_MID = (BOX_TOP + BOX_BOT) / 2;
 const GLYPHS = "abcdefghijklmnopqrstuvwxyz".split("").concat([".", ":", "*"]);
 const ORDER = { wrapBack: 0, stem: 1, leaf: 2, head: 3, wrapFront: 4, ribbon: 5 };
 
@@ -227,12 +228,13 @@ const bokeh = Array.from({ length: 18 }, () => ({
 const canvas = document.getElementById("scene"), ctx = canvas.getContext("2d");
 const stage = document.getElementById("stage"), tagEl = document.getElementById("tag");
 const headEl = document.querySelector(".headline"), capEl = document.querySelector(".caption");
-let W = 0, H = 0;
+let W = 0, H = 0, capTop = 0;
 const dpr = Math.min(window.devicePixelRatio || 1, 2);
 function resize() {
   const r = stage.getBoundingClientRect();
   W = r.width; H = r.height;
   canvas.width = Math.round(W * dpr); canvas.height = Math.round(H * dpr);
+  capTop = capEl.getBoundingClientRect().top - r.top - 8;
   if (FREEZE != null) requestAnimationFrame(frame);
 }
 const easeOut = (t) => 1 - Math.pow(1 - t, 3);
@@ -246,10 +248,19 @@ function frame(now) {
   const t = FREEZE != null ? FREEZE : (now - t0) / 1000;
   const ease = reduce ? 1 : easeOut(Math.min(t / 4.6, 1));
   const cam = reduce ? 1 : 1 + 0.35 * (1 - ease) + Math.max(0, t - 4.6) * 0.005;
-  const fy = reduce ? FOCUS.y : 440 + (FOCUS.y - 440) * ease;
   const rot = reduce ? 0 : (1 - Math.min(t / 5.5, 1)) * -0.014;
   const bob = reduce ? 0 : Math.sin(t * 0.5) * 3.5;
-  const fit = (H / W >= 1 ? Math.max(W / VW, H / VH) : Math.min(W / VW, H / VH)), s = fit * cam;
+  /* framing: portrait keeps the close crop; landscape fits the whole bouquet into the
+     band between the headline and the caption so the two never meet the flowers */
+  let s, fy;
+  if (H / W >= 1) {
+    fy = reduce ? FOCUS.y : 440 + (FOCUS.y - 440) * ease;
+    s = Math.max(W / VW, H / VH) * cam;
+  } else {
+    const padTop = H * 0.06, padBot = H * 0.125;
+    s = ((H - padTop - padBot) / (BOX_BOT - BOX_TOP)) * cam;
+    fy = BOX_MID + (H / 2 - (padTop + H - padBot) / 2) / s;
+  }
 
   ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
   ctx.globalCompositeOperation = "source-over"; ctx.globalAlpha = 1;
@@ -281,12 +292,21 @@ function frame(now) {
   const ax = 700, ay = 918;
   const tx = (ax - FOCUS.x) * s + W / 2, ty = (ay - FOCUS.y) * s + H / 2 + bob;
   const kx = (548 - FOCUS.x) * s + W / 2, ky = (880 - FOCUS.y) * s + H / 2 + bob;
+  /* keep the tag clear of the screen edge and of the caption band */
+  const tScale = Math.max(s * 1.02, 0.80);
+  const rad = 13 * Math.PI / 180;
+  const tW = tagEl.offsetWidth * tScale, tH = tagEl.offsetHeight * tScale;
+  const bw = tW * Math.cos(rad) + tH * Math.sin(rad), bh = tW * Math.sin(rad) + tH * Math.cos(rad);
+  let tX = tx, tY = ty;
+  if (tX - bw * 0.08 + bw > W - 12) tX -= tX - bw * 0.08 + bw - (W - 12);
+  if (tY - bh * 0.12 < 10) tY = 10 + bh * 0.12;
+  if (capTop > 0 && tY - bh * 0.12 + bh > capTop) tY -= tY - bh * 0.12 + bh - capTop;
   ctx.strokeStyle = rgba(hex(PAL.ribbon), 0.55); ctx.lineWidth = Math.max(1, s * 0.9);
   ctx.beginPath(); ctx.moveTo(kx, ky);
-  ctx.quadraticCurveTo((kx + tx) / 2, ky - 14 * s, tx - 6 * s, ty + 4 * s);
+  ctx.quadraticCurveTo((kx + tX) / 2, ky - 14 * s, tX - 6 * s, tY + 4 * s);
   ctx.stroke();
   tagEl.style.opacity = fade(t, 3.0, 4.4, 1e9, 1e9).toFixed(3);
-  tagEl.style.transform = `translate(${tx.toFixed(1)}px, ${ty.toFixed(1)}px) scale(${Math.max(s * 1.02, 0.80).toFixed(3)}) rotate(${(-13 + Math.sin(t * 0.9) * 1.5).toFixed(2)}deg)`;
+  tagEl.style.transform = `translate(${tX.toFixed(1)}px, ${tY.toFixed(1)}px) scale(${tScale.toFixed(3)}) rotate(${(-13 + Math.sin(t * 0.9) * 1.5).toFixed(2)}deg)`;
   headEl.style.opacity = (fade(t, 1.3, 2.6, 5.2, 6.6) * 0.9).toFixed(3);
   capEl.style.opacity = fade(t, 8.4, 10.6, 1e9, 1e9).toFixed(3);
   if (FREEZE == null) requestAnimationFrame(frame);
