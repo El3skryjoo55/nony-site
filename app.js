@@ -249,7 +249,7 @@ function frame(now) {
   const fy = reduce ? FOCUS.y : 440 + (FOCUS.y - 440) * ease;
   const rot = reduce ? 0 : (1 - Math.min(t / 5.5, 1)) * -0.014;
   const bob = reduce ? 0 : Math.sin(t * 0.5) * 3.5;
-  const fit = Math.max(W / VW, H / VH), s = fit * cam;
+  const fit = (H / W >= 1 ? Math.max(W / VW, H / VH) : Math.min(W / VW, H / VH)), s = fit * cam;
 
   ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
   ctx.globalCompositeOperation = "source-over"; ctx.globalAlpha = 1;
